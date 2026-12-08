@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passport Photo Studio (Offline)</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13161b;
+      --surface-2: #1b1f26;
+      --border: #2a303b;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 54px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: #4b5563; }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover { filter: brightness(1.06); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 0;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 54px);
+    }
+
+    .section {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .mini-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    label span.val {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    select:focus, input[type="number"]:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .drop-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drop-zone:hover, .drop-zone.drag {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .workspace {
+      padding: 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+      max-height: calc(100vh - 54px);
+    }
+
+    .workspace.enlarged-crop {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .crop-stage {
+      width: 100%;
+      aspect-ratio: 35 / 45;
+      max-height: 390px;
+      background: #050608;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      margin: 0 auto;
+      transition: max-height 0.18s ease;
+    }
+
+    .workspace.enlarged-crop .crop-stage {
+      max-height: 68vh;
+      max-width: 560px;
+    }
+
+    .crop-stage:active { cursor: grabbing; }
+
+    #cropCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sheet-wrap {
+      background: #060709;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 460px;
+      max-height: 76vh;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-wrap:active { cursor: grabbing; }
+
+    #sheetCanvas {
+      max-width: 100%;
+      max-height: 70vh;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+      background: #ffffff;
+      transform-origin: center center;
+    }
+
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #ffffff; }
+      header, .sidebar, .workspace { display: none !important; }
+      .print-only {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+      }
+      #printImage {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+  <style id="dynamicPageStyle"></style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Passport Photo Studio</span>
+      <span class="badge">Offline · 300 DPI</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="downloadBtn">Download 300 DPI PNG</button>
+      <button type="button" class="primary" id="printBtn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title">1. Photo &amp; Size</span>
+          <button type="button" class="mini-btn" id="toggleGuideBtn">Guide: On</button>
+        </div>
+        <div class="drop-zone" id="dropZone">
+          Drop photo here or click to browse
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        <div class="field">
+          <label>Photo Preset</label>
+          <select id="photoPreset">
+            <option value="35x45">India / UK / Schengen (35 × 45 mm)</option>
+            <option value="51x51">US / OCI (51 × 51 mm / 2 × 2 in)</option>
+            <option value="25x35">Stamp / Mini (25 × 35 mm)</option>
+            <option value="custom">Custom (mm)</option>
+          </select>
+        </div>
+        <div class="row" id="customPhotoRow" style="display:none;">
+          <div class="field">
+            <label>Width (mm)</label>
+            <input type="number" id="photoW" value="35" min="10" max="150">
+          </div>
+          <div class="field">
+            <label>Height (mm)</label>
+            <input type="number" id="photoH" value="45" min="10" max="150">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title">2. Crop &amp; Straighten</span>
+          <button type="button" class="mini-btn" id="resetCropBtn">Reset Crop</button>
+        </div>
+        <div class="field">
+          <label>Zoom <span class="val" id="zoomVal">1.00x</span></label>
+          <input type="range" id="zoomRange" min="0.5" max="3.5" step="0.02" value="1">
+        </div>
+        <div class="field">
+          <label>Straighten <span class="val" id="tiltVal">0.0°</span></label>
+          <input type="range" id="tiltRange" min="-15" max="15" step="0.5" value="0">
+        </div>
+        <div class="row">
+          <button type="button" id="rotLeftBtn">↺ 90°</button>
+          <button type="button" id="rotRightBtn">↻ 90°</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title">3. Enhance &amp; Tone</span>
+          <button type="button" class="mini-btn" id="autoEnhanceBtn">Auto Enhance</button>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Brightness <span class="val" id="brightVal">100%</span></label>
+            <input type="range" id="brightRange" min="70" max="140" step="1" value="100">
+          </div>
+          <div class="field">
+            <label>Contrast <span class="val" id="contrastVal">100%</span></label>
+            <input type="range" id="contrastRange" min="70" max="140" step="1" value="100">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Warmth <span class="val" id="warmVal">0</span></label>
+            <input type="range" id="warmRange" min="-30" max="30" step="1" value="0">
+          </div>
+          <div class="field">
+            <label>Saturation <span class="val" id="satVal">100%</span></label>
+            <input type="range" id="satRange" min="60" max="140" step="1" value="100">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Skin Smooth <span class="val" id="smoothVal">0%</span></label>
+            <input type="range" id="smoothRange" min="0" max="100" step="2" value="0">
+          </div>
+          <div class="field">
+            <label>Sharpness <span class="val" id="sharpVal">0%</span></label>
+            <input type="range" id="sharpRange" min="0" max="100" step="2" value="0">
+          </div>
+        </div>
+        <button type="button" id="resetToneBtn">Reset Tone</button>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title">4. Auto Remove Background</span>
+          <button type="button" class="mini-btn" id="bgRemoveToggleBtn">Off</button>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>New BG Color</label>
+            <input type="color" id="bgColorPicker" value="#ffffff">
+          </div>
+          <div class="field">
+            <label>Tolerance <span class="val" id="bgTolVal">34</span></label>
+            <input type="range" id="bgTolRange" min="10" max="85" step="1" value="34">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">5. Name / Date Stamp (Optional)</div>
+        <div class="row">
+          <div class="field">
+            <label>Name</label>
+            <input type="text" id="stampName" placeholder="e.g. JOHN DOE">
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="text" id="stampDate" placeholder="e.g. 08-12-2026">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">6. Sheet, Photo Border &amp; Cut Guides</div>
+        <div class="row">
+          <div class="field">
+            <label>Paper Size</label>
+            <select id="paperPreset">
+              <option value="210x297" selected>A4 (210 × 297 mm)</option>
+              <option value="148x210">A5 (148 × 210 mm)</option>
+              <option value="105x148">A6 (105 × 148 mm)</option>
+              <option value="297x420">A3 (297 × 420 mm)</option>
+              <option value="102x152">4 × 6 in (102 × 152 mm)</option>
+              <option value="127x178">5 × 7 in (127 × 178 mm)</option>
+              <option value="152x203">6 × 8 in (152 × 203 mm)</option>
+              <option value="203x254">8 × 10 in (203 × 254 mm)</option>
+              <option value="216x279">US Letter (216 × 279 mm)</option>
+              <option value="216x356">US Legal (216 × 356 mm)</option>
+              <option value="custom">Custom (mm)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Orientation</label>
+            <select id="paperOrient">
+              <option value="portrait" selected>Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" id="customPaperRow" style="display:none;">
+          <div class="field">
+            <label>Paper W (mm)</label>
+            <input type="number" id="paperW" value="210" min="50" max="500">
+          </div>
+          <div class="field">
+            <label>Paper H (mm)</label>
+            <input type="number" id="paperH" value="297" min="50" max="500">
+          </div>
+        </div>
+        <div class="field">
+          <label>Copies <span class="val" id="copiesVal">8</span></label>
+          <div class="row">
+            <input type="number" id="copiesInput" value="8" min="1" max="120">
+            <button type="button" id="fillPageBtn">Fill Page</button>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label>Gap (mm)</label>
+            <input type="number" id="gapInput" value="4" min="0" max="25" step="0.5">
+          </div>
+          <div class="field">
+            <label>Margin (mm)</label>
+            <input type="number" id="marginInput" value="8" min="0" max="30" step="0.5">
+          </div>
+          <div class="field">
+            <label>Inner (mm)</label>
+            <input type="number" id="innerBorderInput" value="0" min="0" max="4" step="0.5">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Photo Border (Black)</label>
+            <button type="button" id="photoBorderToggleBtn">Off</button>
+          </div>
+          <div class="field">
+            <label>Scissor Cut Guide</label>
+            <select id="cutStyle">
+              <option value="dashed" selected>Dashed Cut Border</option>
+              <option value="solid">Solid Thin Border</option>
+              <option value="marks">Corner Crop Marks</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace" id="workspace">
+      <div class="panel">
+        <div class="panel-head">
+          <span>Crop &amp; Edit Preview</span>
+          <button type="button" class="mini-btn" id="enlargeBtn">Enlarge</button>
+        </div>
+        <div class="crop-stage" id="cropStage">
+          <canvas id="cropCanvas" width="413" height="531"></canvas>
+        </div>
+        <div class="panel-sub">
+          <strong id="cropDimLabel">35 × 45 mm</strong> · Drag to position photo. Scroll to zoom.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>Print Sheet Preview</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="panel-sub" id="sheetInfoLabel">A4 · 8 copies</span>
+            <button type="button" class="mini-btn" id="sheetZoomOutBtn">-</button>
+            <button type="button" class="mini-btn" id="sheetZoomResetBtn">100%</button>
+            <button type="button" class="mini-btn" id="sheetZoomInBtn">+</button>
+          </div>
+        </div>
+        <div class="sheet-wrap" id="sheetWrap">
+          <canvas id="sheetCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="print-only">
+    <img id="printImage" alt="Passport Photo Sheet">
+  </div>
+
+  <script>
+    const DPI = 300;
+    const MM_TO_PX = DPI / 25.4;
+
+    const cropCanvas = document.getElementById("cropCanvas");
+    const sheetCanvas = document.getElementById("sheetCanvas");
+    const sheetCtx = sheetCanvas.getContext("2d");
+    const cropStage = document.getElementById("cropStage");
+    const workspace = document.getElementById("workspace");
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+
+    const workingCanvas = document.createElement("canvas");
+    const workingCtx = workingCanvas.getContext("2d", { willReadFrequently: true });
+    const processedPhotoCanvas = document.createElement("canvas");
+
+    let hasPhoto = false;
+    let panX = 0;
+    let panY = 0;
+    let zoom = 1;
+    let rot90 = 0;
+    let tiltDeg = 0;
+    let brightness = 100;
+    let contrast = 100;
+    let warmth = 0;
+    let saturation = 100;
+    let skinSmooth = 0;
+    let sharpness = 0;
+    let bgRemoveEnabled = false;
+    let bgColor = "#ffffff";
+    let bgTolerance = 34;
+    let photoBorderEnabled = false;
+    let showGuide = true;
+    let enlarged = false;
+    let sheetZoom = 1;
+    let sheetPanX = 0;
+    let sheetPanY = 0;
+    let sheetDragging = false;
+    let sheetDragStartX = 0;
+    let sheetDragStartY = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let photoDirty = true;
+
+    function getPhotoMm() {
+      const preset = document.getElementById("photoPreset").value;
+      if (preset === "custom") {
+        return {
+          w: Math.max(10, Number(document.getElementById("photoW").value) || 35),
+          h: Math.max(10, Number(document.getElementById("photoH").value) || 45),
+        };
+      }
+      const [w, h] = preset.split("x").map(Number);
+      return { w, h };
+    }
+
+    function getPaperMm() {
+      const preset = document.getElementById("paperPreset").value;
+      let w, h;
+      if (preset === "custom") {
+        w = Math.max(50, Number(document.getElementById("paperW").value) || 210);
+        h = Math.max(50, Number(document.getElementById("paperH").value) || 297);
+      } else {
+        [w, h] = preset.split("x").map(Number);
+      }
+      const orient = document.getElementById("paperOrient").value;
+      if (orient === "landscape" && w < h) return { w: h, h: w };
+      if (orient === "portrait" && w > h) return { w: h, h: w };
+      return { w, h };
+    }
+
+    function maxCopiesForSheet() {
+      const paper = getPaperMm();
+      const photo = getPhotoMm();
+      const gap = Math.max(0, Number(document.getElementById("gapInput").value) || 0);
+      const margin = Math.max(0, Number(document.getElementById("marginInput").value) || 0);
+      const usableW = Math.max(1, paper.w - margin * 2);
+      const usableH = Math.max(1, paper.h - margin * 2);
+      const cols = Math.max(1, Math.floor((usableW + gap) / (photo.w + gap)));
+      const rows = Math.max(1, Math.floor((usableH + gap) / (photo.h + gap)));
+      return { cols, rows, max: cols * rows };
+    }
+
+    function getCropTransformParams(w, h) {
+      const imgW = workingCanvas.width;
+      const imgH = workingCanvas.height;
+      const totalRad = ((rot90 * 90 + tiltDeg) * Math.PI) / 180;
+      const cosA = Math.abs(Math.cos(totalRad));
+      const sinA = Math.abs(Math.sin(totalRad));
+      const rotW = imgW * cosA + imgH * sinA;
+      const rotH = imgW * sinA + imgH * cosA;
+      const baseScale = Math.max(w / rotW, h / rotH);
+      const scale = baseScale * zoom;
+      const cx = w / 2 + panX * (w / 300);
+      const cy = h / 2 + panY * (h / 385);
+      return { cx, cy, scale, totalRad };
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      return [
+        parseInt(clean.slice(0, 2), 16) || 255,
+        parseInt(clean.slice(2, 4), 16) || 255,
+        parseInt(clean.slice(4, 6), 16) || 255,
+      ];
+    }
+
+    function applyAutoBgRemove(ctx, w, h) {
+      if (!bgRemoveEnabled) return;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const [newR, newG, newB] = hexToRgb(bgColor);
+
+      // Sample top-left & top-right edge pixels to estimate background color
+      const samples = [];
+      for (let x = 2; x < w - 2; x += Math.max(4, Math.floor(w / 24))) {
+        if (x < w * 0.25 || x > w * 0.75) {
+          const i = (2 * w + x) * 4;
+          samples.push([data[i], data[i + 1], data[i + 2]]);
+        }
+      }
+      if (samples.length === 0) return;
+
+      let refR = 0, refG = 0, refB = 0;
+      for (const s of samples) {
+        refR += s[0]; refG += s[1]; refB += s[2];
+      }
+      refR /= samples.length;
+      refG /= samples.length;
+      refB /= samples.length;
+
+      const tol = bgTolerance * 2.2;
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      function trySeed(x, y) {
+        const pos = y * w + x;
+        if (visited[pos]) return;
+        const idx = pos * 4;
+        const dist = Math.hypot(data[idx] - refR, data[idx + 1] - refG, data[idx + 2] - refB);
+        if (dist <= tol) {
+          visited[pos] = 1;
+          queue[tail++] = pos;
+        }
+      }
+
+      for (let x = 0; x < w; x++) trySeed(x, 0);
+      for (let y = 0; y < Math.floor(h * 0.85); y++) {
+        trySeed(0, y);
+        trySeed(w - 1, y);
+      }
+
+      while (head < tail) {
+        const pos = queue[head++];
+        const x = pos % w;
+        const y = (pos - x) / w;
+        if (x > 0) trySeed(x - 1, y);
+        if (x + 1 < w) trySeed(x + 1, y);
+        if (y > 0) trySeed(x, y - 1);
+        if (y + 1 < h) trySeed(x, y + 1);
+      }
+
+      for (let pos = 0; pos < w * h; pos++) {
+        if (!visited[pos]) continue;
+        const idx = pos * 4;
+        const dist = Math.hypot(data[idx] - refR, data[idx + 1] - refG, data[idx + 2] - refB);
+        const feather = dist > tol * 0.72 ? (tol - dist) / (tol * 0.28) : 1;
+        const a = Math.max(0, Math.min(1, feather));
+        data[idx] = data[idx] * (1 - a) + newR * a;
+        data[idx + 1] = data[idx + 1] * (1 - a) + newG * a;
+        data[idx + 2] = data[idx + 2] * (1 - a) + newB * a;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function applyToneAndSmooth(ctx, w, h) {
+      if (warmth === 0 && skinSmooth === 0 && sharpness === 0) return;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = imgData.data;
+      const len = src.length;
+
+      if (warmth !== 0) {
+        const rShift = warmth * 1.1;
+        const bShift = -warmth * 1.1;
+        for (let i = 0; i < len; i += 4) {
+          src[i] = Math.max(0, Math.min(255, src[i] + rShift));
+          src[i + 2] = Math.max(0, Math.min(255, src[i + 2] + bShift));
+        }
+      }
+
+      if (skinSmooth > 0) {
+        const copy = new Uint8ClampedArray(src);
+        const strength = skinSmooth / 100;
+        const rangeThreshold = 18 + strength * 26;
+        const radius = strength > 0.55 ? 2 : 1;
+
+        for (let y = radius; y < h - radius; y++) {
+          for (let x = radius; x < w - radius; x++) {
+            const idx = (y * w + x) * 4;
+            const cr = copy[idx];
+            const cg = copy[idx + 1];
+            const cb = copy[idx + 2];
+
+            const isSkin = cr > 65 && cg > 40 && cb > 20 && cr > cb && (cr - cb) > 10;
+            const localWeight = isSkin ? strength : strength * 0.35;
+            if (localWeight <= 0.02) continue;
+
+            let sumR = cr, sumG = cg, sumB = cb, wSum = 1;
+            for (let dy = -radius; dy <= radius; dy++) {
+              for (let dx = -radius; dx <= radius; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nIdx = ((y + dy) * w + (x + dx)) * 4;
+                const dr = copy[nIdx] - cr;
+                const dg = copy[nIdx + 1] - cg;
+                const db = copy[nIdx + 2] - cb;
+                const colorDist = Math.abs(dr) + Math.abs(dg) + Math.abs(db);
+                if (colorDist < rangeThreshold * 3) {
+                  const weight = 1 - colorDist / (rangeThreshold * 3);
+                  sumR += copy[nIdx] * weight;
+                  sumG += copy[nIdx + 1] * weight;
+                  sumB += copy[nIdx + 2] * weight;
+                  wSum += weight;
+                }
+              }
+            }
+            src[idx] = cr * (1 - localWeight) + (sumR / wSum) * localWeight;
+            src[idx + 1] = cg * (1 - localWeight) + (sumG / wSum) * localWeight;
+            src[idx + 2] = cb * (1 - localWeight) + (sumB / wSum) * localWeight;
+          }
+        }
+      }
+
+      if (sharpness > 0) {
+        const copy = new Uint8ClampedArray(src);
+        const amt = (sharpness / 100) * 0.75;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = (y * w + x) * 4;
+            const top = ((y - 1) * w + x) * 4;
+            const bot = ((y + 1) * w + x) * 4;
+            const lft = (y * w + (x - 1)) * 4;
+            const rgt = (y * w + (x + 1)) * 4;
+            for (let c = 0; c < 3; c++) {
+              const avg = (copy[top + c] + copy[bot + c] + copy[lft + c] + copy[rgt + c]) * 0.25;
+              const v = copy[idx + c] + (copy[idx + c] - avg) * amt;
+              src[idx + c] = Math.max(0, Math.min(255, v));
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function drawStampOverlay(ctx, w, h) {
+      const name = document.getElementById("stampName").value.trim();
+      const date = document.getElementById("stampDate").value.trim();
+      if (!name && !date) return;
+
+      const lines = [name, date].filter(Boolean);
+      const stripH = Math.round(h * (lines.length === 2 ? 0.145 : 0.095));
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, h - stripH, w, stripH);
+      ctx.strokeStyle = "#d1d5db";
+      ctx.lineWidth = Math.max(1, w * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(0, h - stripH);
+      ctx.lineTo(w, h - stripH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fontSize = Math.round(w * 0.052);
+      ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+      if (lines.length === 1) {
+        ctx.fillText(lines[0], w / 2, h - stripH / 2, w * 0.92);
+      } else {
+        ctx.fillText(lines[0], w / 2, h - stripH * 0.67, w * 0.92);
+        ctx.font = `600 ${Math.round(fontSize * 0.9)}px Inter, sans-serif`;
+        ctx.fillText(lines[1], w / 2, h - stripH * 0.29, w * 0.92);
+      }
+      ctx.restore();
+    }
+
+    function buildProcessedPhoto() {
+      const photo = getPhotoMm();
+      const w = Math.round(photo.w * MM_TO_PX);
+      const h = Math.round(photo.h * MM_TO_PX);
+      processedPhotoCanvas.width = w;
+      processedPhotoCanvas.height = h;
+      const ctx = processedPhotoCanvas.getContext("2d", { willReadFrequently: true });
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      if (hasPhoto) {
+        const { cx, cy, scale, totalRad } = getCropTransformParams(w, h);
+        ctx.save();
+        ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+        ctx.translate(cx, cy);
+        ctx.rotate(totalRad);
+        ctx.scale(scale, scale);
+        ctx.drawImage(workingCanvas, -workingCanvas.width / 2, -workingCanvas.height / 2);
+        ctx.restore();
+
+        applyAutoBgRemove(ctx, w, h);
+        applyToneAndSmooth(ctx, w, h);
+      } else {
+        ctx.fillStyle = "#1a1f27";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#9aa3b2";
+        ctx.font = `${Math.round(w * 0.055)}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("Upload a photo", w / 2, h / 2);
+      }
+
+      drawStampOverlay(ctx, w, h);
+      photoDirty = false;
+    }
+
+    function renderCropPreview() {
+      const photo = getPhotoMm();
+      cropStage.style.aspectRatio = `${photo.w} / ${photo.h}`;
+      document.getElementById("cropDimLabel").textContent = `${photo.w} × ${photo.h} mm`;
+
+      const w = processedPhotoCanvas.width;
+      const h = processedPhotoCanvas.height;
+      cropCanvas.width = w;
+      cropCanvas.height = h;
+      const ctx = cropCanvas.getContext("2d");
+      ctx.drawImage(processedPhotoCanvas, 0, 0);
+
+      if (showGuide) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
+        ctx.lineWidth = Math.max(1.5, w * 0.004);
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.41, w * 0.25, h * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.12);
+        ctx.lineTo(w, h * 0.12);
+        ctx.moveTo(0, h * 0.75);
+        ctx.lineTo(w, h * 0.75);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function renderSheet() {
+      const photo = getPhotoMm();
+      const paper = getPaperMm();
+      const sheetW = Math.round(paper.w * MM_TO_PX);
+      const sheetH = Math.round(paper.h * MM_TO_PX);
+      sheetCanvas.width = sheetW;
+      sheetCanvas.height = sheetH;
+
+      sheetCtx.fillStyle = "#ffffff";
+      sheetCtx.fillRect(0, 0, sheetW, sheetH);
+
+      const gapPx = Math.max(0, Number(document.getElementById("gapInput").value) || 0) * MM_TO_PX;
+      const marginPx = Math.max(0, Number(document.getElementById("marginInput").value) || 0) * MM_TO_PX;
+      const innerPx = Math.max(0, Number(document.getElementById("innerBorderInput").value) || 0) * MM_TO_PX;
+      const photoBorderPx = photoBorderEnabled ? Math.max(1.5, MM_TO_PX * 0.25) : 0;
+      const photoWPx = photo.w * MM_TO_PX;
+      const photoHPx = photo.h * MM_TO_PX;
+
+      const grid = maxCopiesForSheet();
+      const requested = Math.max(1, Number(document.getElementById("copiesInput").value) || 1);
+      const count = Math.min(requested, grid.max);
+      document.getElementById("copiesVal").textContent = `${count} (max ${grid.max})`;
+      document.getElementById("sheetInfoLabel").textContent = `${paper.w} × ${paper.h} mm · ${count} copies`;
+
+      const cutStyle = document.getElementById("cutStyle").value;
+
+      for (let i = 0; i < count; i++) {
+        const col = i % grid.cols;
+        const row = Math.floor(i / grid.cols);
+        const x = marginPx + col * (photoWPx + gapPx);
+        const y = marginPx + row * (photoHPx + gapPx);
+
+        const drawX = x + innerPx;
+        const drawY = y + innerPx;
+        const drawW = Math.max(1, photoWPx - innerPx * 2);
+        const drawH = Math.max(1, photoHPx - innerPx * 2);
+
+        if (innerPx > 0) {
+          sheetCtx.fillStyle = "#ffffff";
+          sheetCtx.fillRect(x, y, photoWPx, photoHPx);
+        }
+        sheetCtx.drawImage(processedPhotoCanvas, drawX, drawY, drawW, drawH);
+
+        if (photoBorderPx > 0) {
+          sheetCtx.save();
+          sheetCtx.strokeStyle = "#000000";
+          sheetCtx.lineWidth = photoBorderPx;
+          sheetCtx.strokeRect(
+            drawX + photoBorderPx / 2,
+            drawY + photoBorderPx / 2,
+            drawW - photoBorderPx,
+            drawH - photoBorderPx
+          );
+          sheetCtx.restore();
+        }
+
+        if (cutStyle === "dashed" || cutStyle === "solid") {
+          sheetCtx.save();
+          sheetCtx.strokeStyle = "#6b7280";
+          sheetCtx.lineWidth = Math.max(1.5, MM_TO_PX * 0.22);
+          if (cutStyle === "dashed") {
+            sheetCtx.setLineDash([MM_TO_PX * 1.8, MM_TO_PX * 1.4]);
+          }
+          sheetCtx.strokeRect(x, y, photoWPx, photoHPx);
+          sheetCtx.restore();
+        } else if (cutStyle === "marks") {
+          const m = MM_TO_PX * 2.2;
+          sheetCtx.save();
+          sheetCtx.strokeStyle = "#374151";
+          sheetCtx.lineWidth = Math.max(1.5, MM_TO_PX * 0.25);
+          sheetCtx.beginPath();
+          sheetCtx.moveTo(x - m, y); sheetCtx.lineTo(x + m, y);
+          sheetCtx.moveTo(x, y - m); sheetCtx.lineTo(x, y + m);
+          sheetCtx.moveTo(x + photoWPx - m, y); sheetCtx.lineTo(x + photoWPx + m, y);
+          sheetCtx.moveTo(x + photoWPx, y - m); sheetCtx.lineTo(x + photoWPx, y + m);
+          sheetCtx.moveTo(x - m, y + photoHPx); sheetCtx.lineTo(x + m, y + photoHPx);
+          sheetCtx.moveTo(x, y + photoHPx - m); sheetCtx.lineTo(x, y + photoHPx + m);
+          sheetCtx.moveTo(x + photoWPx - m, y + photoHPx); sheetCtx.lineTo(x + photoWPx + m, y + photoHPx);
+          sheetCtx.moveTo(x + photoWPx, y + photoHPx - m); sheetCtx.lineTo(x + photoWPx, y + photoHPx + m);
+          sheetCtx.stroke();
+          sheetCtx.restore();
+        }
+      }
+
+      document.getElementById("dynamicPageStyle").textContent =
+        `@page { size: ${paper.w}mm ${paper.h}mm; margin: 0; }`;
+    }
+
+    function renderAll(rebuildPhoto = true) {
+      if (rebuildPhoto || photoDirty) {
+        buildProcessedPhoto();
+      }
+      renderCropPreview();
+      renderSheet();
+    }
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+          workingCanvas.width = Math.max(1, Math.round(img.width * ratio));
+          workingCanvas.height = Math.max(1, Math.round(img.height * ratio));
+          workingCtx.drawImage(img, 0, 0, workingCanvas.width, workingCanvas.height);
+
+          hasPhoto = true;
+          panX = 0; panY = 0; zoom = 1; rot90 = 0; tiltDeg = 0;
+          document.getElementById("zoomRange").value = "1";
+          document.getElementById("zoomVal").textContent = "1.00x";
+          document.getElementById("tiltRange").value = "0";
+          document.getElementById("tiltVal").textContent = "0.0°";
+          renderAll(true);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag");
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    cropStage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      dragStartX = e.clientX - panX;
+      dragStartY = e.clientY - panY;
+      cropStage.setPointerCapture(e.pointerId);
+    });
+    cropStage.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+      renderAll(true);
+    });
+    cropStage.addEventListener("pointerup", () => { dragging = false; });
+    cropStage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.5, Math.min(3.5, zoom - e.deltaY * 0.001));
+      document.getElementById("zoomRange").value = zoom.toFixed(2);
+      document.getElementById("zoomVal").textContent = `${zoom.toFixed(2)}x`;
+      renderAll(true);
+    }, { passive: false });
+
+    function applySheetZoom() {
+      sheetCanvas.style.transform = `translate(${sheetPanX}px, ${sheetPanY}px) scale(${sheetZoom})`;
+      document.getElementById("sheetZoomResetBtn").textContent = `${Math.round(sheetZoom * 100)}%`;
+    }
+
+    document.getElementById("sheetZoomOutBtn").addEventListener("click", () => {
+      sheetZoom = Math.max(0.5, Math.round((sheetZoom - 0.25) * 100) / 100);
+      applySheetZoom();
+    });
+    document.getElementById("sheetZoomInBtn").addEventListener("click", () => {
+      sheetZoom = Math.min(3.0, Math.round((sheetZoom + 0.25) * 100) / 100);
+      applySheetZoom();
+    });
+    document.getElementById("sheetZoomResetBtn").addEventListener("click", () => {
+      sheetZoom = 1;
+      sheetPanX = 0;
+      sheetPanY = 0;
+      applySheetZoom();
+    });
+    const sheetWrap = document.getElementById("sheetWrap");
+    sheetWrap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      sheetZoom = Math.max(0.5, Math.min(3.0, sheetZoom - e.deltaY * 0.001));
+      applySheetZoom();
+    }, { passive: false });
+    sheetWrap.addEventListener("pointerdown", (e) => {
+      sheetDragging = true;
+      sheetDragStartX = e.clientX - sheetPanX;
+      sheetDragStartY = e.clientY - sheetPanY;
+      sheetWrap.setPointerCapture(e.pointerId);
+    });
+    sheetWrap.addEventListener("pointermove", (e) => {
+      if (!sheetDragging) return;
+      sheetPanX = e.clientX - sheetDragStartX;
+      sheetPanY = e.clientY - sheetDragStartY;
+      applySheetZoom();
+    });
+    sheetWrap.addEventListener("pointerup", () => { sheetDragging = false; });
+
+    document.getElementById("enlargeBtn").addEventListener("click", (e) => {
+      enlarged = !enlarged;
+      workspace.classList.toggle("enlarged-crop", enlarged);
+      e.target.classList.toggle("active", enlarged);
+      e.target.textContent = enlarged ? "Shrink" : "Enlarge";
+    });
+
+    document.getElementById("bgRemoveToggleBtn").addEventListener("click", (e) => {
+      bgRemoveEnabled = !bgRemoveEnabled;
+      e.target.classList.toggle("active", bgRemoveEnabled);
+      e.target.textContent = bgRemoveEnabled ? "On" : "Off";
+      renderAll(true);
+    });
+    document.getElementById("bgColorPicker").addEventListener("input", (e) => {
+      bgColor = e.target.value;
+      renderAll(true);
+    });
+    document.getElementById("bgTolRange").addEventListener("input", (e) => {
+      bgTolerance = Number(e.target.value);
+      document.getElementById("bgTolVal").textContent = String(bgTolerance);
+      renderAll(true);
+    });
+
+    document.getElementById("photoBorderToggleBtn").addEventListener("click", (e) => {
+      photoBorderEnabled = !photoBorderEnabled;
+      e.target.classList.toggle("active", photoBorderEnabled);
+      e.target.textContent = photoBorderEnabled ? "On" : "Off";
+      const innerEl = document.getElementById("innerBorderInput");
+      if (photoBorderEnabled && Number(innerEl.value) === 0) {
+        innerEl.value = "1.5";
+      }
+      renderAll(false);
+    });
+
+    document.getElementById("zoomRange").addEventListener("input", (e) => {
+      zoom = Number(e.target.value);
+      document.getElementById("zoomVal").textContent = `${zoom.toFixed(2)}x`;
+      renderAll(true);
+    });
+    document.getElementById("tiltRange").addEventListener("input", (e) => {
+      tiltDeg = Number(e.target.value);
+      document.getElementById("tiltVal").textContent = `${tiltDeg.toFixed(1)}°`;
+      renderAll(true);
+    });
+    document.getElementById("rotLeftBtn").addEventListener("click", () => {
+      rot90 = (rot90 + 3) % 4;
+      renderAll(true);
+    });
+    document.getElementById("rotRightBtn").addEventListener("click", () => {
+      rot90 = (rot90 + 1) % 4;
+      renderAll(true);
+    });
+
+    document.getElementById("brightRange").addEventListener("input", (e) => {
+      brightness = Number(e.target.value);
+      document.getElementById("brightVal").textContent = `${brightness}%`;
+      renderAll(true);
+    });
+    document.getElementById("contrastRange").addEventListener("input", (e) => {
+      contrast = Number(e.target.value);
+      document.getElementById("contrastVal").textContent = `${contrast}%`;
+      renderAll(true);
+    });
+    document.getElementById("warmRange").addEventListener("input", (e) => {
+      warmth = Number(e.target.value);
+      document.getElementById("warmVal").textContent = warmth > 0 ? `+${warmth}` : `${warmth}`;
+      renderAll(true);
+    });
+    document.getElementById("satRange").addEventListener("input", (e) => {
+      saturation = Number(e.target.value);
+      document.getElementById("satVal").textContent = `${saturation}%`;
+      renderAll(true);
+    });
+    document.getElementById("smoothRange").addEventListener("input", (e) => {
+      skinSmooth = Number(e.target.value);
+      document.getElementById("smoothVal").textContent = `${skinSmooth}%`;
+      renderAll(true);
+    });
+    document.getElementById("sharpRange").addEventListener("input", (e) => {
+      sharpness = Number(e.target.value);
+      document.getElementById("sharpVal").textContent = `${sharpness}%`;
+      renderAll(true);
+    });
+
+    function syncToneSliders() {
+      document.getElementById("brightRange").value = String(brightness);
+      document.getElementById("contrastRange").value = String(contrast);
+      document.getElementById("warmRange").value = String(warmth);
+      document.getElementById("satRange").value = String(saturation);
+      document.getElementById("smoothRange").value = String(skinSmooth);
+      document.getElementById("sharpRange").value = String(sharpness);
+      document.getElementById("brightVal").textContent = `${brightness}%`;
+      document.getElementById("contrastVal").textContent = `${contrast}%`;
+      document.getElementById("warmVal").textContent = warmth > 0 ? `+${warmth}` : `${warmth}`;
+      document.getElementById("satVal").textContent = `${saturation}%`;
+      document.getElementById("smoothVal").textContent = `${skinSmooth}%`;
+      document.getElementById("sharpVal").textContent = `${sharpness}%`;
+    }
+
+    document.getElementById("autoEnhanceBtn").addEventListener("click", () => {
+      brightness = 105;
+      contrast = 107;
+      warmth = 4;
+      saturation = 104;
+      skinSmooth = 24;
+      sharpness = 26;
+      syncToneSliders();
+      renderAll(true);
+    });
+
+    document.getElementById("resetToneBtn").addEventListener("click", () => {
+      brightness = 100;
+      contrast = 100;
+      warmth = 0;
+      saturation = 100;
+      skinSmooth = 0;
+      sharpness = 0;
+      syncToneSliders();
+      renderAll(true);
+    });
+
+    document.getElementById("resetCropBtn").addEventListener("click", () => {
+      panX = 0; panY = 0; zoom = 1; rot90 = 0; tiltDeg = 0;
+      document.getElementById("zoomRange").value = "1";
+      document.getElementById("zoomVal").textContent = "1.00x";
+      document.getElementById("tiltRange").value = "0";
+      document.getElementById("tiltVal").textContent = "0.0°";
+      renderAll(true);
+    });
+
+    document.getElementById("toggleGuideBtn").addEventListener("click", (e) => {
+      showGuide = !showGuide;
+      e.target.textContent = `Guide: ${showGuide ? "On" : "Off"}`;
+      renderCropPreview();
+    });
+
+    document.getElementById("photoPreset").addEventListener("change", (e) => {
+      document.getElementById("customPhotoRow").style.display =
+        e.target.value === "custom" ? "grid" : "none";
+      renderAll(true);
+    });
+    document.getElementById("paperPreset").addEventListener("change", (e) => {
+      document.getElementById("customPaperRow").style.display =
+        e.target.value === "custom" ? "grid" : "none";
+      renderAll(false);
+    });
+    document.getElementById("fillPageBtn").addEventListener("click", () => {
+      document.getElementById("copiesInput").value = maxCopiesForSheet().max;
+      renderAll(false);
+    });
+
+    ["photoW", "photoH", "stampName", "stampDate"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", () => renderAll(true))
+    );
+
+    ["paperOrient", "paperW", "paperH", "copiesInput", "gapInput", "marginInput", "innerBorderInput", "cutStyle"]
+      .forEach((id) => document.getElementById(id).addEventListener("input", () => renderAll(false)));
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "passport-sheet-300dpi.png";
+      link.href = sheetCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      const img = document.getElementById("printImage");
+      img.src = sheetCanvas.toDataURL("image/png");
+      img.onload = () => window.print();
+    });
+
+    renderAll(true);
+  </script>
+</body>
+</html>
