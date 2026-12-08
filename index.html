@@ -30,6 +30,15 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     header {
@@ -637,6 +646,12 @@
 <body>
   <header>
     <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0;">
+        <rect width="64" height="64" rx="14" fill="#0b0d10" stroke="#2a303b" stroke-width="2"/>
+        <rect x="14" y="10" width="36" height="44" rx="4" fill="#13161b" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="5 3"/>
+        <circle cx="32" cy="27" r="7.5" fill="#f59e0b"/>
+        <path d="M20 47c0-6.5 5.4-10.5 12-10.5s12 4 12 10.5" fill="#f59e0b"/>
+      </svg>
       <span>Passport Photo Studio</span>
       <span class="badge">100% Local · Photos Never Leave Your Device</span>
     </div>
@@ -2141,6 +2156,18 @@
       const img = document.getElementById("printImage");
       img.onload = () => window.print();
       img.src = exportCanvas.toDataURL("image/png");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target?.tagName;
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "a" &&
+        tag !== "INPUT" &&
+        tag !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+      }
     });
 
     syncControlsFromActive();
