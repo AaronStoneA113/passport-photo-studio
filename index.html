@@ -58,11 +58,34 @@
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    .sidebar,
+    .workspace {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .sidebar::-webkit-scrollbar,
+    .workspace::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track,
+    .workspace::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb,
+    .workspace::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
     }
 
     input[type="text"],
@@ -164,6 +187,8 @@
       border-right: 1px solid var(--border);
       padding: 14px;
       overflow-y: auto;
+      min-height: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -172,6 +197,8 @@
     .workspace {
       padding: 18px;
       overflow-y: auto;
+      min-height: 0;
+      height: 100%;
       display: grid;
       grid-template-columns: 340px 1fr;
       gap: 18px;
@@ -187,8 +214,9 @@
     }
 
     @media (max-width: 960px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
       main { grid-template-columns: 1fr; }
-      .sidebar, .workspace { max-height: none; overflow-y: visible; }
+      .sidebar, .workspace { height: auto; max-height: none; overflow-y: visible; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     }
 
@@ -639,7 +667,7 @@
       justify-content: center;
       align-items: center;
       min-height: 420px;
-      max-height: 76vh;
+      max-height: calc(100vh - 245px);
       overflow: hidden;
       cursor: grab;
       touch-action: none;
@@ -649,7 +677,7 @@
 
     #sheetCanvas {
       max-width: 100%;
-      max-height: 70vh;
+      max-height: calc(100vh - 285px);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
       background: #ffffff;
       transform-origin: center center;
