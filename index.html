@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://img.buymeacoffee.com; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
   <title>Passport Photo Studio (Offline)</title>
+  <meta name="description" content="Free offline passport photo maker and 300 DPI A4 print sheet studio. Crop, straighten, smooth skin, remove background, add name/date stamp, and export single JPEG or printable PDF. 100% local, zero uploads.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://onlypassport.pages.dev/">
+  <meta property="og:title" content="Passport Photo Studio - Offline 300 DPI Print Sheet Maker">
+  <meta property="og:description" content="Create passport, visa, and ID photos at 300 DPI on A4 or custom sheets offline in your browser with zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://onlypassport.pages.dev/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d10'/%3E%3Crect x='14' y='10' width='36' height='44' rx='4' fill='%2313161b' stroke='%23f59e0b' stroke-width='2.5' stroke-dasharray='5 3'/%3E%3Ccircle cx='32' cy='27' r='7.5' fill='%23f59e0b'/%3E%3Cpath d='M20 47c0-6.5 5.4-10.5 12-10.5s12 4 12 10.5' fill='%23f59e0b'/%3E%3C/svg%3E">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0b0d10;
       --surface: #13161b;
       --surface-2: #1b1f26;
@@ -16,9 +24,32 @@
       --muted: #9aa3b2;
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.14);
+      --canvas-bg: #060709;
       --red: #ef4444;
       --ctrl-h: 34px;
       --ctrl-r: 7px;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #d8dee6;
+      --text: #111827;
+      --muted: #64748b;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --canvas-bg: #e5e9f0;
+    }
+
+    body.light #sheetCanvas {
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+
+    #themeToggleBtn {
+      width: var(--ctrl-h);
+      padding: 0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -136,7 +167,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: calc(100vh - 54px);
     }
 
     .workspace {
@@ -146,7 +176,6 @@
       grid-template-columns: 340px 1fr;
       gap: 18px;
       align-items: start;
-      max-height: calc(100vh - 54px);
     }
 
     .workspace.enlarged-crop {
@@ -472,7 +501,7 @@
       width: 28px;
       height: 34px;
       border-radius: 4px;
-      background: #090b0e;
+      background: var(--canvas-bg);
       border: 1px solid var(--border);
       object-fit: cover;
       flex-shrink: 0;
@@ -577,7 +606,7 @@
       width: 100%;
       aspect-ratio: 35 / 45;
       max-height: 390px;
-      background: #050608;
+      background: var(--canvas-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
@@ -602,7 +631,7 @@
     }
 
     .sheet-wrap {
-      background: #060709;
+      background: var(--canvas-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 18px;
@@ -628,9 +657,51 @@
 
     .print-only { display: none; }
 
+    .support-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 720px;
+    }
+
+    .seo-faq summary {
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .seo-faq summary:hover { color: var(--accent); }
+
+    .seo-faq p {
+      margin-top: 4px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .support-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     @media print {
       body { background: #ffffff; }
-      header, .sidebar, .workspace { display: none !important; }
+      header, footer, .sidebar, .workspace { display: none !important; }
       .print-only {
         display: block !important;
         margin: 0;
@@ -671,6 +742,10 @@
       <button type="button" id="downloadSingleBtn">Single JPEG</button>
       <button type="button" id="downloadBtn">Sheet PNG</button>
       <button type="button" class="primary" id="printBtn">Print / Save PDF</button>
+      <button type="button" id="themeToggleBtn" title="Switch to Light Mode" aria-label="Toggle light/dark theme">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -945,18 +1020,28 @@
         <div class="panel-sub" id="sheetTipLabel">
           Tip: Tap/click any slot on the sheet to mark it as cut / empty, or pinch/drag to zoom and pan.
         </div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--border);margin-top:2px;">
-          <span class="panel-sub">Found this useful?</span>
-          <a href="https://buymeachai.in/roy_a13" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:#f5c211;color:#000000;border:2px solid #000000;border-radius:9px;font-family:Poppins,Inter,sans-serif;font-size:13px;font-weight:700;text-decoration:none;line-height:1;white-space:nowrap;">
-            <span>☕</span><span>Buy me a chai</span>
-          </a>
-          <a href="https://www.buymeacoffee.com/roy_a13" target="_blank" rel="noopener noreferrer" style="display:inline-flex;line-height:0;border-radius:9px;overflow:hidden;">
-            <img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%F0%9F%8D%BA&slug=roy_a13&button_colour=f5c211&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=FFDD00" alt="Buy me a coffee" style="height:36px;display:block;" />
-          </a>
-        </div>
       </div>
     </section>
   </main>
+
+  <footer class="support-footer">
+    <div class="footer-left">
+      <span class="panel-sub">All processing runs locally in your browser. Photos never leave your device.</span>
+      <details class="seo-faq">
+        <summary>About &amp; Supported Sizes</summary>
+        <p>Passport Photo Studio runs 100% locally in your browser with zero uploads. Create 35x45 mm, 2x2 inch, visa, and ID photos at 300 DPI with background removal, tone/skin smoothing, optional name and date stamp, and exact-size A4 or Letter print sheets.</p>
+      </details>
+    </div>
+    <div class="support-links">
+      <span class="panel-sub">Found this useful?</span>
+      <a href="https://buymeachai.in/roy_a13" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:#f5c211;color:#000000;border:2px solid #000000;border-radius:9px;font-family:Poppins,Inter,sans-serif;font-size:13px;font-weight:700;text-decoration:none;line-height:1;white-space:nowrap;">
+        <span>☕</span><span>Buy me a chai</span>
+      </a>
+      <a href="https://www.buymeacoffee.com/roy_a13" target="_blank" rel="noopener noreferrer" style="display:inline-flex;line-height:0;border-radius:9px;overflow:hidden;">
+        <img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%F0%9F%8D%BA&slug=roy_a13&button_colour=f5c211&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=FFDD00" alt="Buy me a coffee" style="height:36px;display:block;" />
+      </a>
+    </div>
+  </footer>
 
   <div class="print-only">
     <img id="printImage" alt="Passport Photo Sheet">
@@ -1544,7 +1629,15 @@
           rm.addEventListener("click", () => {
             photos.splice(idx, 1);
             if (activeIdx >= photos.length) activeIdx = photos.length - 1;
-            syncControlsFromActive();
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
             renderPeopleList();
             renderAll(false);
           });
@@ -1598,7 +1691,15 @@
 
     function selectPerson(idx) {
       activeIdx = idx;
-      syncControlsFromActive();
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
       renderPeopleList();
       renderCropPreview();
     }
@@ -1844,7 +1945,15 @@
             targetItem.tiltDeg = 0;
             targetItem.dirty = true;
 
-            syncControlsFromActive();
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
             renderPeopleList();
             renderAll(true);
           };
@@ -2044,7 +2153,15 @@
       item.saturation = 104;
       item.skinSmooth = 24;
       item.sharpness = 26;
-      syncControlsFromActive();
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
       renderAll(true);
     });
 
@@ -2056,14 +2173,30 @@
       item.saturation = 100;
       item.skinSmooth = 0;
       item.sharpness = 0;
-      syncControlsFromActive();
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
       renderAll(true);
     });
 
     document.getElementById("resetCropBtn").addEventListener("click", () => {
       const item = activePhoto();
       item.panX = 0; item.panY = 0; item.zoom = 1; item.rot90 = 0; item.tiltDeg = 0;
-      syncControlsFromActive();
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    });
+
+    syncControlsFromActive();
       renderAll(true);
     });
 
@@ -2179,6 +2312,14 @@
       ) {
         e.preventDefault();
       }
+    });
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
+      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
+      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
     });
 
     syncControlsFromActive();
