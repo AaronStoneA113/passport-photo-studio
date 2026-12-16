@@ -195,6 +195,7 @@
     }
 
     .workspace {
+      position: relative;
       padding: 18px;
       overflow-y: auto;
       min-height: 0;
@@ -204,6 +205,41 @@
       gap: 18px;
       align-items: start;
     }
+
+    .workspace-drop-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(11, 13, 16, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      pointer-events: none;
+    }
+    [data-theme="light"] .workspace-drop-overlay {
+      background: rgba(244, 246, 249, 0.86);
+    }
+    .workspace-drop-overlay[hidden] {
+      display: none !important;
+    }
+    .workspace-drop-box {
+      border: 2px dashed var(--accent);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 2rem 2.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      color: var(--text);
+    }
+    .workspace-drop-box svg { color: var(--accent); }
+    .workspace-drop-title { font-size: 1rem; font-weight: 700; }
+    .workspace-drop-sub { font-size: 0.8rem; color: var(--muted); }
 
     .workspace.enlarged-crop {
       grid-template-columns: 1fr;
@@ -1019,6 +1055,17 @@
     </aside>
 
     <section class="workspace" id="workspace">
+      <div class="workspace-drop-overlay" id="workspaceDropOverlay" hidden>
+        <div class="workspace-drop-box">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="workspace-drop-title">Drop photos here</div>
+          <div class="workspace-drop-sub">PNG, JPG, WebP, BMP, AVIF &bull; 100% offline</div>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-head">
           <span id="cropPanelTitle">Crop &amp; Edit (Photo 1)</span>
@@ -2016,6 +2063,57 @@
       e.preventDefault();
       dropZone.classList.remove("drag");
       loadFilesIntoQueue(e.dataTransfer.files, false);
+    });
+
+    const workspaceDropOverlay = document.getElementById("workspaceDropOverlay");
+    let windowDragDepth = 0;
+    window.addEventListener("dragenter", (e) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
+        e.preventDefault();
+        windowDragDepth++;
+        workspaceDropOverlay.hidden = false;
+        dropZone.classList.add("drag");
+      }
+    });
+    window.addEventListener("dragover", (e) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener("dragleave", () => {
+      windowDragDepth = Math.max(0, windowDragDepth - 1);
+      if (windowDragDepth === 0) {
+        workspaceDropOverlay.hidden = true;
+        dropZone.classList.remove("drag");
+      }
+    });
+    window.addEventListener("drop", (e) => {
+      if (e.target === dropZone || dropZone.contains(e.target)) {
+        windowDragDepth = 0;
+        workspaceDropOverlay.hidden = true;
+        return;
+      }
+      e.preventDefault();
+      windowDragDepth = 0;
+      workspaceDropOverlay.hidden = true;
+      dropZone.classList.remove("drag");
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        loadFilesIntoQueue(e.dataTransfer.files, false);
+      }
+    });
+    window.addEventListener("paste", (e) => {
+      if (!e.clipboardData) return;
+      const files = [];
+      for (const item of e.clipboardData.items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) {
+        e.preventDefault();
+        loadFilesIntoQueue(files, false);
+      }
     });
 
     attachPinchPan(cropStage, {
