@@ -701,23 +701,23 @@
       border-radius: 10px;
       padding: 18px;
       display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 420px;
       max-height: calc(100vh - 245px);
-      overflow: hidden;
+      overflow: auto;
       cursor: grab;
-      touch-action: none;
+      touch-action: pan-x pan-y;
     }
 
     .sheet-wrap:active { cursor: grabbing; }
 
     #sheetCanvas {
+      margin: auto;
+      display: block;
+      flex-shrink: 0;
       max-width: 100%;
       max-height: calc(100vh - 285px);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
       background: #ffffff;
-      transform-origin: center center;
     }
 
     .print-only { display: none; }
@@ -2173,7 +2173,27 @@
     }, { passive: false });
 
     function applySheetZoom() {
-      sheetCanvas.style.transform = `translate(${sheetPanX}px, ${sheetPanY}px) scale(${sheetZoom})`;
+      const ratio = sheetCanvas.width && sheetCanvas.height ? sheetCanvas.width / sheetCanvas.height : 210 / 297;
+      const boxW = Math.max(200, sheetWrap.clientWidth - 36);
+      const boxH = Math.max(200, sheetWrap.clientHeight - 36);
+      let fitW = boxW;
+      let fitH = fitW / ratio;
+      if (fitH > boxH) {
+        fitH = boxH;
+        fitW = fitH * ratio;
+      }
+      if (sheetZoom === 1) {
+        sheetCanvas.style.width = "";
+        sheetCanvas.style.height = "";
+        sheetCanvas.style.maxWidth = "";
+        sheetCanvas.style.maxHeight = "";
+      } else {
+        sheetCanvas.style.maxWidth = "none";
+        sheetCanvas.style.maxHeight = "none";
+        sheetCanvas.style.width = `${Math.round(fitW * sheetZoom)}px`;
+        sheetCanvas.style.height = `${Math.round(fitH * sheetZoom)}px`;
+      }
+      sheetCanvas.style.transform = "";
       document.getElementById("sheetZoomResetBtn").textContent = `${Math.round(sheetZoom * 100)}%`;
     }
 
@@ -2198,15 +2218,29 @@
       applySheetZoom();
     }, { passive: false });
 
+    let swPanning = false, swStartX = 0, swStartY = 0, swScrollL = 0, swScrollT = 0;
+    sheetWrap.addEventListener("pointerdown", (e) => {
+      if (sheetZoom <= 1 || e.button !== 0) return;
+      swPanning = true;
+      swStartX = e.clientX;
+      swStartY = e.clientY;
+      swScrollL = sheetWrap.scrollLeft;
+      swScrollT = sheetWrap.scrollTop;
+    });
+    sheetWrap.addEventListener("pointermove", (e) => {
+      if (!swPanning) return;
+      sheetWrap.scrollLeft = swScrollL - (e.clientX - swStartX);
+      sheetWrap.scrollTop = swScrollT - (e.clientY - swStartY);
+    });
+    const endSwPan = () => { swPanning = false; };
+    sheetWrap.addEventListener("pointerup", endSwPan);
+    sheetWrap.addEventListener("pointercancel", endSwPan);
+
     attachPinchPan(sheetWrap, {
       immediatePan: false,
       getPanX: () => sheetPanX,
       getPanY: () => sheetPanY,
-      setPan: (x, y) => {
-        sheetPanX = x;
-        sheetPanY = y;
-        applySheetZoom();
-      },
+      setPan: () => {},
       getZoom: () => sheetZoom,
       setZoom: (z) => {
         sheetZoom = Math.max(0.5, Math.min(3.0, z));
