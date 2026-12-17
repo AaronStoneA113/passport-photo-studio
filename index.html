@@ -701,8 +701,9 @@
       border-radius: 10px;
       padding: 18px;
       display: flex;
-      min-height: 420px;
-      max-height: calc(100vh - 245px);
+      flex: 1;
+      height: calc(100vh - 230px);
+      min-height: 460px;
       overflow: auto;
       cursor: grab;
       touch-action: pan-x pan-y;
@@ -715,7 +716,7 @@
       display: block;
       flex-shrink: 0;
       max-width: 100%;
-      max-height: calc(100vh - 285px);
+      max-height: 100%;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
       background: #ffffff;
     }
@@ -725,20 +726,22 @@
     .support-footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 8px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 14px;
       flex-shrink: 0;
     }
 
     .footer-left {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-width: 720px;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      max-width: 780px;
     }
 
     .seo-faq summary {
@@ -2195,10 +2198,11 @@
       }
       sheetCanvas.style.transform = "";
       document.getElementById("sheetZoomResetBtn").textContent = `${Math.round(sheetZoom * 100)}%`;
+      document.getElementById("sheetZoomOutBtn").disabled = sheetZoom <= 1;
     }
 
     document.getElementById("sheetZoomOutBtn").addEventListener("click", () => {
-      sheetZoom = Math.max(0.5, Math.round((sheetZoom - 0.25) * 100) / 100);
+      sheetZoom = Math.max(1.0, Math.round((sheetZoom - 0.25) * 100) / 100);
       applySheetZoom();
     });
     document.getElementById("sheetZoomInBtn").addEventListener("click", () => {
@@ -2214,7 +2218,7 @@
 
     sheetWrap.addEventListener("wheel", (e) => {
       e.preventDefault();
-      sheetZoom = Math.max(0.5, Math.min(3.0, sheetZoom - e.deltaY * 0.001));
+      sheetZoom = Math.max(1.0, Math.min(3.0, sheetZoom - e.deltaY * 0.001));
       applySheetZoom();
     }, { passive: false });
 
@@ -2243,7 +2247,7 @@
       setPan: () => {},
       getZoom: () => sheetZoom,
       setZoom: (z) => {
-        sheetZoom = Math.max(0.5, Math.min(3.0, z));
+        sheetZoom = Math.max(1.0, Math.min(3.0, z));
         applySheetZoom();
       },
       onTap: (e) => {
