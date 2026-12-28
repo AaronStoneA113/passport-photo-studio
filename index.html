@@ -31,6 +31,10 @@
       --ctrl-r: 7px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body.light {
       color-scheme: light;
       --bg: #f3f5f8;
@@ -219,7 +223,7 @@
       padding: 1.5rem;
       pointer-events: none;
     }
-    [data-theme="light"] .workspace-drop-overlay {
+    body.light .workspace-drop-overlay {
       background: rgba(244, 246, 249, 0.86);
     }
     .workspace-drop-overlay[hidden] {
@@ -1735,13 +1739,6 @@
           rm.addEventListener("click", () => {
             photos.splice(idx, 1);
             if (activeIdx >= photos.length) activeIdx = photos.length - 1;
-            const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
             renderPeopleList();
@@ -1797,13 +1794,6 @@
 
     function selectPerson(idx) {
       activeIdx = idx;
-      const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
       renderPeopleList();
@@ -2050,14 +2040,6 @@
             targetItem.rot90 = 0;
             targetItem.tiltDeg = 0;
             targetItem.dirty = true;
-
-            const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
             renderPeopleList();
@@ -2315,13 +2297,6 @@
       item.saturation = 104;
       item.skinSmooth = 24;
       item.sharpness = 26;
-      const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
       renderAll(true);
@@ -2335,13 +2310,6 @@
       item.saturation = 100;
       item.skinSmooth = 0;
       item.sharpness = 0;
-      const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
       renderAll(true);
@@ -2350,13 +2318,6 @@
     document.getElementById("resetCropBtn").addEventListener("click", () => {
       const item = activePhoto();
       item.panX = 0; item.panY = 0; item.zoom = 1; item.rot90 = 0; item.tiltDeg = 0;
-      const themeToggleBtn = document.getElementById("themeToggleBtn");
-    themeToggleBtn.addEventListener("click", () => {
-      const isLight = document.body.classList.toggle("light");
-      document.getElementById("themeIconSun").style.display = isLight ? "none" : "block";
-      document.getElementById("themeIconMoon").style.display = isLight ? "block" : "none";
-      themeToggleBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-    });
 
     syncControlsFromActive();
       renderAll(true);
