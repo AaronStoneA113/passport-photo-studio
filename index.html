@@ -52,11 +52,11 @@
       <span class="badge">100% Local · Photos Never Leave Your Device</span>
     </div>
     <div class="header-actions">
-      <div class="unit-switch" title="Dimension units">
+      <div class="unit-switch">
         <button type="button" class="unit-btn active" id="unitMmBtn">mm</button>
         <button type="button" class="unit-btn" id="unitInBtn">in</button>
       </div>
-      <select id="singleKbSelect" aria-label="Target max size for Single JPEG" style="width:auto;min-width:118px;" title="Target max size for Single JPEG">
+      <select id="singleKbSelect" aria-label="Target max size for Single JPEG" style="width:auto;min-width:118px;">
         <option value="0">Single: Best</option>
         <option value="50">Single: &lt;50 KB</option>
         <option value="100">Single: &lt;100 KB</option>
@@ -65,7 +65,7 @@
       <button type="button" id="downloadSingleBtn">Single JPEG</button>
       <button type="button" id="downloadBtn">Sheet PNG</button>
       <button type="button" class="primary" id="printBtn">Print / Save PDF</button>
-      <button type="button" id="themeToggleBtn" title="Switch to Light Mode" aria-label="Toggle light/dark theme">
+      <button type="button" id="themeToggleBtn" aria-label="Toggle light/dark theme">
         <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -373,9 +373,9 @@
         <div id="smokePopover" hidden style="position:absolute;bottom:calc(100% + 12px);left:0;width:240px;max-width:calc(100vw - 24px);z-index:100;background:#13161b;color:#eef1f6;border:1px solid #4b5563;border-radius:12px;padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;">
             <strong>Scan &amp; Pay</strong>
-            <button type="button" id="smokeCloseBtn" aria-label="Close QR popup" style="background:#1b1f26;color:#eef1f6;border:1px solid #2a303b;border-radius:6px;padding:3px 8px;cursor:pointer;">✕</button>
+            <button type="button" id="smokeCloseBtn" aria-label="Close QR popup" style="background:#1b1f26;color:#eef1f6;border:1px solid #2a303b;border-radius:6px;padding:3px 8px;cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           </div>
-          <div id="smokeQrTrigger" title="Click for full-screen QR" style="background:#000;border-radius:8px;padding:8px;cursor:zoom-in;">
+          <div id="smokeQrTrigger" style="background:#000;border-radius:8px;padding:8px;cursor:zoom-in;">
             <img src="assets/smoke-qr.png" alt="Abhishek Roy UPI QR Code" style="width:100%;height:auto;display:block;" />
           </div>
           <span style="font-size:11px;color:#9aa3b2;text-align:center;">Click QR for full screen · Any UPI app</span>
